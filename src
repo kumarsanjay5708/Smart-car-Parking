@@ -1,0 +1,119 @@
+import time
+from collections import deque
+
+# Node for Linked List
+class CarNode:
+    def __init__(self, car_number, entry_time):
+        self.car_number = car_number
+        self.entry_time = entry_time
+        self.next = None
+
+# Parking Lot Class
+class ParkingLot:
+    def __init__(self, capacity=4):
+        self.head = None
+        self.capacity = capacity
+        self.size = 0
+        self.waiting_queue = deque()  # queue for waiting cars
+
+    # Add car (Entry)
+    def park_car(self, car_number):
+        if self.size >= self.capacity:
+            print(f"🚫 Parking Lot Full! Car {car_number} added to WAITING QUEUE.")
+            self.waiting_queue.append(car_number)
+            return
+        
+        entry_time = time.strftime("%H:%M:%S")  # current time
+        new_car = CarNode(car_number, entry_time)
+        
+        # Insert at end (linked list)
+        if self.head is None:
+            self.head = new_car
+        else:
+            temp = self.head
+            while temp.next:
+                temp = temp.next
+            temp.next = new_car
+        
+        self.size += 1
+        print(f"✅ Car {car_number} parked at {entry_time}")
+
+    # Remove car (Exit)
+    def exit_car(self, car_number):
+        if self.head is None:
+            print("🚫 No cars in the parking lot.")
+            return
+        
+        prev = None
+        temp = self.head
+        
+        while temp and temp.car_number != car_number:
+            prev = temp
+            temp = temp.next
+        
+        if temp is None:
+            print("🚫 Car not found in the parking lot.")
+            return
+        
+        # Remove from linked list
+        if prev:
+            prev.next = temp.next
+        else:
+            self.head = temp.next
+        
+        self.size -= 1
+        exit_time = time.strftime("%H:%M:%S")
+        print(f"⬅️ Car {car_number} exited at {exit_time}")
+        print(f"🕒 Parked Duration: from {temp.entry_time} to {exit_time}")
+
+        # Check if waiting queue has cars
+        if self.waiting_queue:
+            next_car = self.waiting_queue.popleft()
+            print(f"🚗 Car {next_car} from WAITING QUEUE is now entering...")
+            self.park_car(next_car)
+
+    # Display all parked cars
+    def display_parking(self):
+        if self.head is None:
+            print("🚫 Parking lot is empty.")
+            return
+        
+        print("\n🚗 Active Parked Cars:")
+        temp = self.head
+        while temp:
+            print(f"Car {temp.car_number} | Entered at: {temp.entry_time}")
+            temp = temp.next
+        print(f"Total Cars Parked: {self.size}/{self.capacity}")
+        
+        if self.waiting_queue:
+            print("\n⏳ Waiting Queue:")
+            for car in self.waiting_queue:
+                print(f"Car {car}")
+        print()
+
+# Main Program
+if __name__ == "__main__":
+    lot = ParkingLot(4)  # parking capacity = 4
+    
+    while True:
+        print("\n--- Smart Parking Lot Menu ---")
+        print("1. Park Car")
+        print("2. Exit Car")
+        print("3. Show Parked Cars")
+        print("4. Quit")
+        
+        choice = input("Enter choice: ")
+        
+        if choice == '1':
+            car_number = input("Enter Car Number: ")
+            lot.park_car(car_number)
+        elif choice == '2':
+            car_number = input("Enter Car Number to Exit: ")
+            lot.exit_car(car_number)
+        elif choice == '3':
+            lot.display_parking()
+        elif choice == '4':
+            print("Goodbye 👋")
+            break
+        else:
+            print("Invalid Choice. Try Again.")
